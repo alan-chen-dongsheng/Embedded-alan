@@ -1,6 +1,6 @@
 # alan-stm32
 
-野火 STM32F429 挑战者 **V1**（STM32F429IGT6，Cortex-M4F）的 CubeMX CMake 工程，运行 FreeRTOS + LVGL 9.6.1。固件通过 LTDC 驱动 800×480 RGB 屏幕，使用 SDRAM 作为帧缓冲，支持 GTxxx 触摸、USART1 日志输出和板载 RED LED 控制。`UI/` 中的界面代码同时供固件与 PC 端 SDL2 模拟器复用。
+野火 STM32F429 挑战者 **V1**（STM32F429IGT6，Cortex-M4F）的 CubeMX CMake 工程，运行 FreeRTOS + LVGL 9.6.1。固件通过 LTDC 驱动 800×480 RGB 屏幕，使用 SDRAM 双帧缓冲，支持 GTxxx 触摸、USART1 日志输出和板载 RED LED 控制。`UI/` 中的界面代码同时供固件与 PC 端 SDL2 模拟器复用。
 
 > 本文档针对 V1 板卡。V1 与 V2 的核心板、底板和外设可能不同，接线和烧录前请核对对应版本原理图。
 
@@ -12,7 +12,7 @@
 | --- | --- |
 | MCU | STM32F429IGT6，LQFP176，Cortex-M4F，系统主频 168 MHz |
 | 显示 | LTDC RGB 屏幕，800×480，RGB565 |
-| 帧缓冲 | 外部 SDRAM，基地址 `0xD0000000` |
+| 帧缓冲 | 外部 SDRAM 双缓冲，LVGL DIRECT 模式，前/后台各 `0xBB800` 字节，起始地址 `0xD0000000` / `0xD00C0000` |
 | 触摸 | GTxxx 触摸控制器，I2C2（SCL `PH4`，SDA `PH5`，INT `PD13`，RST `PD11`） |
 | 调试串口 | USART1，TX `PA9`，RX `PA10`，115200 bps |
 | 按键 | K1，`PA0`，按下为高电平 |
@@ -24,7 +24,7 @@
 ### 当前功能
 
 - 上电后初始化时钟、LED、按键、USART1、SDRAM、LCD 和触摸。
-- 通过 LVGL 显示 800×480 界面，包含 RED LED 状态指示、`Toggle RED LED` 按钮和触摸坐标显示。
+- 通过 LVGL 显示 800×480 界面，包含表盘、应用列表和 RGB LED 控制页；板级显示使用整屏双缓冲，flush 时通过 LTDC 垂直消隐重载切换前台显存，避免画面撕裂。
 - 点击界面按钮或按下板载 K1 可切换 RED LED 状态；串口输出 `[LED] RED LED ON/OFF` 等日志。
 - 触摸可用时显示触摸坐标；触摸未检测到时仍会启动显示和按键功能。
 - PC 模拟器使用 SDL2 窗口运行同一套 `UI/ui.c`，可用鼠标点击按钮预览界面（不驱动板载外设）。
@@ -192,7 +192,7 @@ git submodule update --init --recursive
 截图脚本 `scripts/dump_screen.py` 只依赖 Python 标准库，输出 PNG：
 
 ```powershell
-# 开发板：通过 ST-LINK 读取 SDRAM 0xD0000000 处的 800x480 RGB565 显存
+# 开发板：通过 ST-LINK 先读 LTDC 当前前台显存地址，再读取 800x480 RGB565 显存
 python scripts/dump_screen.py
 python scripts/dump_screen.py -o build\board.png
 
@@ -203,11 +203,11 @@ python scripts/dump_screen.py --simulator -o build\sim.png
 
 说明：
 
-- 截图原理：板级帧缓冲位于 FMC SDRAM Bank2 的 `0xD0000000`，LTDC Layer0 按 800×480 RGB565 线性扫描；每像素 2 字节，共 `800×480×2 = 0xBB800` 字节，行优先、小端存储，`R[15:11] / G[10:5] / B[4:0]`。详细推导见 `scripts/dump_screen.py` 顶部文档字符串。
-- 开发板模式使用 `mode=HOTPLUG` 连接，不会复位或暂停固件；普通连接可能触发复位导致 SDRAM 未初始化而读到全 0。读取约 768 KB 需要数秒，动态界面可能采到跨帧数据，适合抓静态或变化较少的页面。
+- 截图原理：板级两块整屏缓冲位于 FMC SDRAM Bank2 的 `0xD0000000`（FB0）和 `0xD00C0000`（FB1），LVGL 在两块缓冲间轮换绘制，LTDC 在垂直消隐期把扫描地址切到新前台。脚本先通过 HOTPLUG 读取 LTDC Layer1 `CFBAR`（`0x400168AC`）获取当前前台地址，再读取 `0xBB800` 字节；LTDC Layer0 按 800×480 RGB565 线性扫描，每像素 2 字节，行优先、小端存储，`R[15:11] / G[10:5] / B[4:0]`。详细推导见 `scripts/dump_screen.py` 顶部文档字符串。
+- 开发板模式使用 `mode=HOTPLUG` 连接，不会复位或暂停固件；普通连接可能触发复位导致 SDRAM 未初始化而读到全 0。读取约 768 KB 需要数秒，动态界面可能采到跨帧数据；双缓冲下读取寄存器与显存之间前台也可能切到另一块缓冲，适合抓静态或变化较少的页面。
 - 模拟器模式下窗口由 LVGL SDL2 软件渲染，脚本通过 Win32 GDI 抓取 800×480 客户区并转换为 PNG，不修改模拟器代码。
 - 模拟器模式当前通过 Windows GDI 抓取窗口，需要模拟器窗口处于运行且未最小化状态。
-- 可用 `--raw <file>` 将已有的 800x480 RGB565 原始二进制转换为 PNG，用 `--address`、`--width`、`--height` 覆盖默认参数。
+- 可用 `--raw <file>` 将已有的 800x480 RGB565 原始二进制转换为 PNG，用 `--address`、`--width`、`--height` 覆盖默认参数；`--address` 可跳过读取 LTDC 寄存器、直接指定帧缓冲地址。
 
 ## 调试
 

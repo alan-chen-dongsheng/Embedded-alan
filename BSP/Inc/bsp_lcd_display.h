@@ -4,8 +4,9 @@
 #include "stm32f4xx.h"
 #include "bsp_sdram.h"
 
-#define LTDC_LAYER0_FRAMEBUFFER     SDRAM_BANK_ADDR
-#define USB_PIXEL_FORMAT            LTDC_PIXEL_FORMAT_RGB565
+#define LTDC_LAYER0_FRAMEBUFFER       SDRAM_BANK_ADDR
+#define LTDC_LAYER0_FRAMEBUFFER_BACK  (SDRAM_BANK_ADDR + 0x000C0000UL)
+#define USB_PIXEL_FORMAT              LTDC_PIXEL_FORMAT_RGB565
 
 //红色数据线
 #define LTDC_R0_GPIO_PORT        	GPIOH
@@ -133,6 +134,7 @@
 
 void LCD_Display_Init(void);
 void LCD_Display_Pin_Init(void);
+void LCD_Display_SwapFrameBuffer(uint32_t address);
 
 void LCD_Display_BL_ENABLE(uint8_t state);
 uint16_t LCD_Get_Layer0_Width(void);

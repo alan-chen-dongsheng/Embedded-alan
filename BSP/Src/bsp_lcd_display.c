@@ -75,7 +75,22 @@ void LCD_Display_Init(void)
     if (HAL_LTDC_ConfigLayer(&hltdc, &pLayerCfg_0, 0) != HAL_OK)
     {
         while(1);
-    }   
+    }
+}
+
+void LCD_Display_SwapFrameBuffer(uint32_t address)
+{
+    uint32_t start = HAL_GetTick();
+
+    HAL_LTDC_SetAddress_NoReload(&hltdc, address, 0);
+    __HAL_LTDC_CLEAR_FLAG(&hltdc, LTDC_FLAG_RR);
+    HAL_LTDC_Reload(&hltdc, LTDC_RELOAD_VERTICAL_BLANKING);
+
+    while ((__HAL_LTDC_GET_FLAG(&hltdc, LTDC_FLAG_RR) == RESET) &&
+           ((HAL_GetTick() - start) < 50U))
+    {
+    }
+    __HAL_LTDC_CLEAR_FLAG(&hltdc, LTDC_FLAG_RR);
 }
 
 

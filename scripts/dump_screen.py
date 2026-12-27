@@ -15,21 +15,32 @@
      （STM32F429 FMC 的 SDRAM Bank2 基地址，容量 8 MB）
    - BSP/Inc/bsp_lcd_display.h:
        LTDC_LAYER0_FRAMEBUFFER = SDRAM_BANK_ADDR
+       LTDC_LAYER0_FRAMEBUFFER_BACK = SDRAM_BANK_ADDR + 0xC0000
        USB_PIXEL_FORMAT = LTDC_PIXEL_FORMAT_RGB565
    - BSP/Src/bsp_lcd_display.c:
        pLayerCfg_0.FBStartAdress = LTDC_LAYER0_FRAMEBUFFER
        pLayerCfg_0.ImageWidth / ImageHeight = 800 / 480
        pLayerCfg_0.PixelFormat = USB_PIXEL_FORMAT
 
-   LTDC 硬件直接从这个地址按行扫描输出，所以读取该内存即可得到屏幕画面。
+   固件启用了整屏双缓冲：两块 800x480 RGB565 帧缓冲分别位于
+   0xD0000000（FB0）和 0xD00C0000（FB1），LVGL DIRECT 模式在两块缓冲间
+   轮换绘制，LTDC 在垂直消隐期把扫描地址切到新前台缓冲。因此显存内容位置
+   会在 FB0 / FB1 之间变化，不能固定读 0xD0000000。
+
+   LTDC Layer1 的 CFBAR 寄存器保存当前扫描地址，绝对地址为：
+
+       LTDC_BASE + 0xAC = 0x40016800 + 0xAC = 0x400168AC
+
+   脚本先用 HOTPLUG 读取该 32 位寄存器，再读取它指向的帧缓冲；也可以用
+   --address 手动指定地址。
 
 2. 读取长度
    屏幕分辨率为 800x480，RGB565 每像素占 2 字节：
 
        800 * 480 * 2 = 768000 字节 = 0xBB800（约 750 KiB）
 
-   帧缓冲占用 0xD0000000 .. 0xD00BB7FF；从 +0xC0000 开始是 LVGL 的绘制缓冲，
-   不属于屏幕内容，因此只读取前 0xBB800 字节。
+   每块帧缓冲占用 0xBB800 字节；两块的起始地址间隔 0xC0000（约 768 KiB），
+   所以稳定运行时读取当前前台缓冲的前 0xBB800 字节即可。
 
 3. 数据排布
    LTDC 使用线性、行优先、自上而下的帧缓冲布局：
@@ -47,11 +58,14 @@
    脚本调用 STM32CubeProgrammer CLI 上传内存，再转换为 PNG：
 
        STM32_Programmer_CLI.exe -c port=SWD mode=HOTPLUG \
-           -u 0xD0000000 0xBB800 <临时 raw 文件>
+           -u 0x400168AC 0x4 <临时寄存器文件>
+       STM32_Programmer_CLI.exe -c port=SWD mode=HOTPLUG \
+           -u <当前帧缓冲地址> 0xBB800 <临时 raw 文件>
 
    必须使用 HOTPLUG 连接：普通连接可能触发复位/暂停，此时固件的 SDRAM 尚未
    初始化，读到的内容会全为 0。HOTPLUG 不会复位或暂停正在运行的固件，可以直接
-   读取当前页面。读取约需数秒，动态页面可能采到跨帧数据。
+   读取当前页面。读取约需数秒，动态页面可能采到跨帧数据；双缓冲下读取寄存器
+   和读取显存之间前台缓冲也可能切换，但 LVGL 会把脏区域同步到后台缓冲。
 
 二、模拟器模式（--simulator）
 -----------------------------
@@ -67,7 +81,7 @@ Win32 GDI 的 PrintWindow(PW_CLIENTONLY | PW_RENDERFULLCONTENT) 抓取窗口
 
 脚本只依赖 Python 标准库：用 struct 解析 RGB565，用 zlib 压缩 PNG 扫描行，
 不依赖 Pillow。若以后固件修改了帧缓冲地址、分辨率或像素格式，请同步修改
-本文件中的 FRAMEBUFFER_ADDRESS、WIDTH、HEIGHT 和 rgb565_to_rgb()。
+本文件中的 LTDC_LAYER1_CFBAR_ADDRESS、WIDTH、HEIGHT 和 rgb565_to_rgb()。
 """
 
 import argparse
@@ -84,7 +98,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 WIDTH = 800
 HEIGHT = 480
-FRAMEBUFFER_ADDRESS = 0xD0000000
+LTDC_LAYER1_CFBAR_ADDRESS = 0x400168AC
+SDRAM_FRAMEBUFFER_START = 0xD0000000
+SDRAM_FRAMEBUFFER_END = 0xD0180000
 DEFAULT_PROGRAMMER = r"C:\STM32\bundles\programmer\2.24.0+st.1\bin\STM32_Programmer_CLI.exe"
 DEFAULT_SIMULATOR_TITLE = "STM32F429 V1 - LVGL Simulator"
 
@@ -141,13 +157,7 @@ def find_programmer(explicit):
     )
 
 
-def capture_board(args):
-    programmer = find_programmer(args.programmer)
-    width = args.width
-    height = args.height
-    raw_size = width * height * 2
-    address = int(args.address, 0)
-
+def upload_memory(programmer, address, size):
     with tempfile.NamedTemporaryFile(suffix=".bin", delete=False) as tmp:
         raw_path = Path(tmp.name)
 
@@ -157,7 +167,7 @@ def capture_board(args):
             "-c", "port=SWD", "mode=HOTPLUG",
             "-u",
             f"0x{address:08X}",
-            f"0x{raw_size:X}",
+            f"0x{size:X}",
             str(raw_path),
         ]
         result = subprocess.run(cmd, capture_output=True, text=True, errors="replace")
@@ -167,6 +177,30 @@ def capture_board(args):
         raw = raw_path.read_bytes()
     finally:
         raw_path.unlink(missing_ok=True)
+
+    if len(raw) < size:
+        raise RuntimeError(f"Short upload from 0x{address:08X}: {len(raw)} < {size} bytes")
+    return raw[:size]
+
+
+def current_framebuffer_address(programmer):
+    raw = upload_memory(programmer, LTDC_LAYER1_CFBAR_ADDRESS, 4)
+    address = struct.unpack("<I", raw)[0]
+    if not (SDRAM_FRAMEBUFFER_START <= address < SDRAM_FRAMEBUFFER_END):
+        raise RuntimeError(
+            f"LTDC CFBAR returned unexpected framebuffer address 0x{address:08X}; "
+            "pass --address to override"
+        )
+    return address
+
+
+def capture_board(args):
+    programmer = find_programmer(args.programmer)
+    width = args.width
+    height = args.height
+    raw_size = width * height * 2
+    address = int(args.address, 0) if args.address else current_framebuffer_address(programmer)
+    raw = upload_memory(programmer, address, raw_size)
 
     return width, height, rgb565_to_rgb(raw, width, height)
 
@@ -311,8 +345,8 @@ def parse_args():
     )
     parser.add_argument(
         "--address",
-        default=f"0x{FRAMEBUFFER_ADDRESS:08X}",
-        help=f"Framebuffer start address (default: 0x{FRAMEBUFFER_ADDRESS:08X})",
+        default=None,
+        help="Override framebuffer start address (default: read LTDC Layer 1 CFBAR)",
     )
     parser.add_argument("--width", type=int, default=WIDTH, help=f"Image width (default: {WIDTH})")
     parser.add_argument("--height", type=int, default=HEIGHT, help=f"Image height (default: {HEIGHT})")
