@@ -3,16 +3,15 @@
   "cmake.cmakePath": "cube-cmake",
   "cmake.generator": "Ninja",
   "cmake.environment": {
-    "PATH": "C:/STM32/bundles/gnu-tools-for-stm32/15.3.1+st.1/bin;C:/Espressif/tools/ninja/1.12.1;${env:PATH}",
-    "TEMP": "${workspaceFolder}/build/tmp",
-    "TMP": "${workspaceFolder}/build/tmp",
-    "TMPDIR": "${workspaceFolder}/build/tmp"
+    "PATH": "${env:USERPROFILE}/.vscode/extensions/stmicroelectronics.stm32cube-ide-build-cmake-1.48.0-win32-x64/resources/cube-cmake/win32/x86_64;${env:USERPROFILE}/.vscode/extensions/stmicroelectronics.stm32cube-ide-core-1.6.0-win32-x64/resources/binaries/win32/x86_64;C:/STM32/bundles/gnu-tools-for-stm32/15.3.1+st.1/bin;C:/Espressif/tools/ninja/1.12.1;${env:PATH}",
+    "TEMP": "${workspaceFolder}/build",
+    "TMP": "${workspaceFolder}/build",
+    "TMPDIR": "${workspaceFolder}/build"
   },
   "C_Cpp.intelliSenseEngine": "disabled",
   "clangd.enable": true,
   "clangd.path": "C:/Espressif/tools/esp-clangd/esp-21.1.3_20260408/esp-clangd/bin/clangd.exe",
   "clangd.arguments": [
-    "--compile-commands-dir=build/Debug",
     "--query-driver=C:/STM32/bundles/gnu-tools-for-stm32/15.3.1+st.1/bin/arm-none-eabi-*",
     "--query-driver=C:/Users/AlanHome/AppData/Local/stm32cube/bundles/gnu-tools-for-stm32/15.3.1+st.1/bin/arm-none-eabi-*",
     "--query-driver=C:/Users/AlanHome/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/bin/*.exe"

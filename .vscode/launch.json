@@ -6,7 +6,7 @@
       "request": "launch",
       "name": "alan-stm32 - Flash and debug (ST-LINK)",
       "cwd": "${workspaceFolder}",
-      "preLaunchTask": "alan-stm32 Build",
+      "preLaunchTask": "CMake: Build Firmware (Debug)",
       "runEntry": "main",
       "imagesAndSymbols": [
         {
@@ -21,6 +21,37 @@
       "serverCwd": "C:/STM32/bundles/stlink-gdbserver/7.14.0+st.2/bin",
       "serverCubeProgPath": "C:/STM32/bundles/programmer/2.24.0+st.1/bin",
       "svdPath": "${env:LOCALAPPDATA}/stm32cube/packs/STMicroelectronics/stm32f4xx_dfp/1.2.0/SVD/STM32F429.svd"
+    },
+    {
+      "type": "cppdbg",
+      "request": "launch",
+      "name": "Simulator - Debug (GDB)",
+      "program": "${workspaceFolder}/build/simulator/lvgl_simulator.exe",
+      "args": [],
+      "stopAtEntry": false,
+      "cwd": "${workspaceFolder}",
+      "environment": [
+        {
+          "name": "PATH",
+          "value": "${env:LOCALAPPDATA}/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/bin;${env:PATH}"
+        }
+      ],
+      "externalConsole": false,
+      "MIMode": "gdb",
+      "miDebuggerPath": "${env:LOCALAPPDATA}/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/bin/gdb.exe",
+      "setupCommands": [
+        {
+          "description": "Enable pretty-printing",
+          "text": "-enable-pretty-printing",
+          "ignoreFailures": true
+        },
+        {
+          "description": "Disable pagination",
+          "text": "set pagination off",
+          "ignoreFailures": true
+        }
+      ],
+      "preLaunchTask": "CMake: Build Simulator (Debug)"
     }
   ]
 }

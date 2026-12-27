@@ -111,3 +111,39 @@ target_link_libraries(${CMAKE_PROJECT_NAME}
 
     # Add user defined libraries
 )
+
+# Host LVGL simulator, built through the root build dir's simulator target
+if(EXISTS "${CMAKE_SOURCE_DIR}/Simulator/CMakeLists.txt")
+    find_program(SIMULATOR_CMAKE NAMES cmake.exe
+        HINTS "C:/Espressif/tools/cmake/4.0.3/bin"
+        NO_DEFAULT_PATH)
+    file(GLOB SIMULATOR_MINGW_BIN_DIRS
+        "$ENV{LOCALAPPDATA}/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.UCRT*/mingw64/bin")
+    set(SIMULATOR_SDL2_DIR "C:/Tools/SDL2/SDL2-2.32.10/x86_64-w64-mingw32")
+    if(SIMULATOR_CMAKE AND SIMULATOR_MINGW_BIN_DIRS)
+        list(GET SIMULATOR_MINGW_BIN_DIRS 0 SIMULATOR_MINGW_BIN)
+        if(EXISTS "${SIMULATOR_MINGW_BIN}/gcc.exe"
+           AND EXISTS "${SIMULATOR_MINGW_BIN}/g++.exe"
+           AND EXISTS "${SIMULATOR_SDL2_DIR}/lib/cmake/SDL2/sdl2-config.cmake")
+            add_custom_target(simulator
+                COMMAND "${SIMULATOR_CMAKE}"
+                    -S "${CMAKE_SOURCE_DIR}/Simulator"
+                    -B "${CMAKE_SOURCE_DIR}/build/simulator"
+                    -G Ninja
+                    "-DCMAKE_BUILD_TYPE=Debug"
+                    "-DCMAKE_C_COMPILER=${SIMULATOR_MINGW_BIN}/gcc.exe"
+                    "-DCMAKE_CXX_COMPILER=${SIMULATOR_MINGW_BIN}/g++.exe"
+                    "-DCMAKE_PREFIX_PATH=${SIMULATOR_SDL2_DIR}"
+                    "-DSDL2_DIR=${SIMULATOR_SDL2_DIR}/lib/cmake/SDL2"
+                COMMAND "${SIMULATOR_CMAKE}"
+                    --build "${CMAKE_SOURCE_DIR}/build/simulator"
+                    --parallel 8
+                COMMENT "Building LVGL simulator"
+                VERBATIM)
+        else()
+            message(WARNING "LVGL simulator target disabled: MinGW or SDL2 not found")
+        endif()
+    else()
+        message(WARNING "LVGL simulator target disabled: host CMake or MinGW not found")
+    endif()
+endif()

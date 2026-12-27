@@ -2,17 +2,78 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "alan-stm32 Build",
+      "label": "CMake: Configure Debug",
+      "type": "cmake",
+      "command": "configure",
+      "preset": "Debug",
+      "problemMatcher": []
+    },
+    {
+      "label": "CMake: Build Firmware (Debug)",
+      "type": "cmake",
+      "command": "build",
+      "preset": "Debug",
+      "dependsOn": "CMake: Configure Debug",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "CMake: Build Simulator (Debug)",
+      "type": "cmake",
+      "command": "build",
+      "preset": "Debug",
+      "targets": [
+        "simulator"
+      ],
+      "dependsOn": "CMake: Configure Debug",
+      "group": "build",
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "手动构建：固件 (scripts/build.ps1)",
+      "detail": "直接调用 PowerShell 脚本，不经过 CMake Tools",
       "type": "process",
       "command": "powershell.exe",
       "args": [
         "-NoProfile", "-ExecutionPolicy", "Bypass",
         "-File",
-        "${workspaceFolder}/build.ps1"
+        "${workspaceFolder}/scripts/build.ps1",
+        "firmware"
       ],
-      "group": {
-        "kind": "build",
-        "isDefault": true
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "手动构建：模拟器 (scripts/build.ps1)",
+      "detail": "直接调用 PowerShell 脚本，不经过 CMake Tools",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile", "-ExecutionPolicy", "Bypass",
+        "-File",
+        "${workspaceFolder}/scripts/build.ps1",
+        "simulator"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "手动构建：全部 (scripts/build.ps1)",
+      "detail": "直接调用 PowerShell 脚本，构建固件和模拟器，不经过 CMake Tools",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile", "-ExecutionPolicy", "Bypass",
+        "-File",
+        "${workspaceFolder}/scripts/build.ps1",
+        "all"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
       },
       "problemMatcher": "$gcc"
     }
