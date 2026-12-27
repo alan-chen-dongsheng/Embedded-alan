@@ -36,8 +36,15 @@ static void lvgl_touch_read_cb(lv_indev_t *indev, lv_indev_data_t *data)
 
     if (lvgl_touch_ready && LCD_Touch_Get_Points_Data(points, &num) == 0 && num > 0)
     {
-        data->point.x = (int32_t)points[0].x;
-        data->point.y = (int32_t)points[0].y;
+        int32_t raw_x = (int32_t)points[0].x;
+        int32_t raw_y = (int32_t)points[0].y;
+        if (raw_x < 0) raw_x = 0;
+        if (raw_x >= (int32_t)LVGL_HOR_RES) raw_x = (int32_t)LVGL_HOR_RES - 1;
+        if (raw_y < 0) raw_y = 0;
+        if (raw_y >= (int32_t)LVGL_VER_RES) raw_y = (int32_t)LVGL_VER_RES - 1;
+        /* GT9157 on this V1 panel reports X mirrored relative to the LCD. */
+        data->point.x = (int32_t)LVGL_HOR_RES - 1 - raw_x;
+        data->point.y = raw_y;
         data->state = LV_INDEV_STATE_PRESSED;
     }
     else

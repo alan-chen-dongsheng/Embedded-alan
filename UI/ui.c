@@ -252,12 +252,15 @@ static void screen_gesture_cb(lv_event_t *e)
         return;
     }
 
+    /* A swipe must not also count as a tap on the object under the finger. */
+    lv_indev_wait_release(indev);
+
     dir = lv_indev_get_gesture_dir(indev);
     if(dir == LV_DIR_LEFT) {
         if(current_page == PAGE_APPS) {
             show_page(PAGE_WATCH);
         }
-        else if(current_page == PAGE_APP) {
+        else {
             show_page(PAGE_APPS);
         }
     }
@@ -308,7 +311,7 @@ static void create_watch_page(lv_obj_t *parent)
     lv_obj_t *date_label = ui_create_label(page_watch, "SAT, DEC 27", &lv_font_montserrat_16, UI_COLOR_MUTED);
     lv_obj_align(date_label, LV_ALIGN_CENTER, 0, 42);
 
-    hint = ui_create_label(page_watch, "Tap or swipe up to open apps", &lv_font_montserrat_14, UI_COLOR_MUTED);
+    hint = ui_create_label(page_watch, "Tap or swipe left to open apps", &lv_font_montserrat_14, UI_COLOR_MUTED);
     lv_obj_align(hint, LV_ALIGN_BOTTOM_MID, 0, -16);
 }
 
