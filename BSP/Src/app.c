@@ -16,6 +16,14 @@
 
 static uint8_t touch_ready;
 
+static void App_SetRgbLed(uint8_t red, uint8_t green, uint8_t blue)
+{
+    HAL_GPIO_WritePin(LED1_GPIO_PORT, LED1_PIN, red ? GPIO_PIN_RESET : GPIO_PIN_SET);
+    HAL_GPIO_WritePin(LED2_GPIO_PORT, LED2_PIN, green ? GPIO_PIN_RESET : GPIO_PIN_SET);
+    HAL_GPIO_WritePin(LED3_GPIO_PORT, LED3_PIN, blue ? GPIO_PIN_RESET : GPIO_PIN_SET);
+    printf("[LED] RGB %u%u%u\r\n", red ? 1U : 0U, green ? 1U : 0U, blue ? 1U : 0U);
+}
+
 static void App_ToggleLed(void)
 {
     LED1_TOGGLE;
@@ -39,7 +47,7 @@ void App_Init(void)
     touch_ready = (LCD_Touch_Config() == 0) ? 1 : 0;
 
     BSP_LVGL_Init(touch_ready);
-    UI_SetLedToggleCallback(App_ToggleLed);
+    UI_SetRgbLedCallback(App_SetRgbLed);
     UI_SetLedState((HAL_GPIO_ReadPin(LED1_GPIO_PORT, LED1_PIN) == GPIO_PIN_RESET) ? 1 : 0);
 
     printf("[APP] init done, LVGL %d.%d.%d, touch %s\r\n",
