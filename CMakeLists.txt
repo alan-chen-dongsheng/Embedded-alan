@@ -28,6 +28,14 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS TRUE)
 project(${CMAKE_PROJECT_NAME})
 message("Build type: " ${CMAKE_BUILD_TYPE})
 
+find_program(CCACHE_PROGRAM NAMES ccache ccache.exe
+    HINTS "C:/Espressif/tools/ccache/4.12.1/ccache-4.12.1-windows-x86_64")
+if(CCACHE_PROGRAM)
+    set(CMAKE_C_COMPILER_LAUNCHER "${CCACHE_PROGRAM}")
+    set(CMAKE_CXX_COMPILER_LAUNCHER "${CCACHE_PROGRAM}")
+    message(STATUS "Using ccache: ${CCACHE_PROGRAM}")
+endif()
+
 # Enable CMake support for ASM and C languages
 enable_language(C ASM)
 

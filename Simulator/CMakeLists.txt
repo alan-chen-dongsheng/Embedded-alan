@@ -2,6 +2,14 @@ cmake_minimum_required(VERSION 3.22)
 
 project(lvgl_simulator C CXX)
 
+find_program(CCACHE_PROGRAM NAMES ccache ccache.exe
+    HINTS "C:/Espressif/tools/ccache/4.12.1/ccache-4.12.1-windows-x86_64")
+if(CCACHE_PROGRAM)
+    set(CMAKE_C_COMPILER_LAUNCHER "${CCACHE_PROGRAM}")
+    set(CMAKE_CXX_COMPILER_LAUNCHER "${CCACHE_PROGRAM}")
+    message(STATUS "Using ccache: ${CCACHE_PROGRAM}")
+endif()
+
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_EXPORT_COMPILE_COMMANDS TRUE)
