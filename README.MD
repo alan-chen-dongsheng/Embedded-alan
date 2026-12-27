@@ -50,7 +50,9 @@
 ├── Drivers/                  STM32F4 HAL / CMSIS
 ├── cmake/                    ARM GCC 工具链文件和 CubeMX CMake 子目录
 ├── scripts/
-│   └── build.ps1             手动统一构建脚本（固件 / 模拟器 / 全部）
+│   ├── build.ps1             手动统一构建脚本（固件 / 模拟器 / 全部）
+│   ├── flash.ps1             STM32CubeProgrammer 烧录脚本
+│   └── dump_screen.py        开发板 / 模拟器截图转 PNG 脚本
 ├── .vscode/
 │   ├── settings.json         CMake Tools、clangd、工具路径配置
 │   ├── tasks.json            CMake 构建任务与手动脚本任务
@@ -171,6 +173,39 @@ git submodule update --init --recursive
 - `手动构建：固件 (scripts/build.ps1)`
 - `手动构建：模拟器 (scripts/build.ps1)`
 - `手动构建：全部 (scripts/build.ps1)`
+
+## 烧录与截图
+
+烧录使用 `scripts/flash.ps1`，底层调用 STM32CubeProgrammer CLI：
+
+```powershell
+# 烧录 Debug 固件并校验、复位
+.\scripts\flash.ps1
+
+# 先构建再烧录
+.\scripts\flash.ps1 -Build
+
+# 烧录后等待 2 秒抓取当前屏幕到 build\screenshot.png
+.\scripts\flash.ps1 -Screenshot
+```
+
+截图脚本 `scripts/dump_screen.py` 只依赖 Python 标准库，输出 PNG：
+
+```powershell
+# 开发板：通过 ST-LINK 读取 SDRAM 0xD0000000 处的 800x480 RGB565 显存
+python scripts/dump_screen.py
+python scripts/dump_screen.py -o build\board.png
+
+# 桌面模拟器：先运行 build/simulator/lvgl_simulator.exe，再抓取窗口客户区
+python scripts/dump_screen.py --simulator
+python scripts/dump_screen.py --simulator -o build\sim.png
+```
+
+说明：
+
+- 开发板模式使用 `mode=HOTPLUG` 连接，不会复位或暂停固件；读取约 768 KB 需要数秒，动态界面可能采到跨帧数据，适合抓静态或变化较少的页面。
+- 模拟器模式当前通过 Windows GDI 抓取窗口，需要模拟器窗口处于运行且未最小化状态。
+- 可用 `--raw <file>` 将已有的 800x480 RGB565 原始二进制转换为 PNG，用 `--address`、`--width`、`--height` 覆盖默认参数。
 
 ## 调试
 
