@@ -203,7 +203,9 @@ python scripts/dump_screen.py --simulator -o build\sim.png
 
 说明：
 
-- 开发板模式使用 `mode=HOTPLUG` 连接，不会复位或暂停固件；读取约 768 KB 需要数秒，动态界面可能采到跨帧数据，适合抓静态或变化较少的页面。
+- 截图原理：板级帧缓冲位于 FMC SDRAM Bank2 的 `0xD0000000`，LTDC Layer0 按 800×480 RGB565 线性扫描；每像素 2 字节，共 `800×480×2 = 0xBB800` 字节，行优先、小端存储，`R[15:11] / G[10:5] / B[4:0]`。详细推导见 `scripts/dump_screen.py` 顶部文档字符串。
+- 开发板模式使用 `mode=HOTPLUG` 连接，不会复位或暂停固件；普通连接可能触发复位导致 SDRAM 未初始化而读到全 0。读取约 768 KB 需要数秒，动态界面可能采到跨帧数据，适合抓静态或变化较少的页面。
+- 模拟器模式下窗口由 LVGL SDL2 软件渲染，脚本通过 Win32 GDI 抓取 800×480 客户区并转换为 PNG，不修改模拟器代码。
 - 模拟器模式当前通过 Windows GDI 抓取窗口，需要模拟器窗口处于运行且未最小化状态。
 - 可用 `--raw <file>` 将已有的 800x480 RGB565 原始二进制转换为 PNG，用 `--address`、`--width`、`--height` 覆盖默认参数。
 

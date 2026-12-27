@@ -1,5 +1,74 @@
 #!/usr/bin/env python3
-"""Capture the board or simulator screen as a PNG image."""
+"""Capture the STM32F429 board or simulator screen as a PNG image.
+
+原理说明
+========
+
+一、开发板模式（默认）
+----------------------
+
+1. 帧缓冲地址
+   固件使用外部 SDRAM 保存 LCD 帧缓冲：
+
+   - BSP/Inc/bsp_sdram.h:
+       SDRAM_BANK_ADDR = 0xD0000000
+     （STM32F429 FMC 的 SDRAM Bank2 基地址，容量 8 MB）
+   - BSP/Inc/bsp_lcd_display.h:
+       LTDC_LAYER0_FRAMEBUFFER = SDRAM_BANK_ADDR
+       USB_PIXEL_FORMAT = LTDC_PIXEL_FORMAT_RGB565
+   - BSP/Src/bsp_lcd_display.c:
+       pLayerCfg_0.FBStartAdress = LTDC_LAYER0_FRAMEBUFFER
+       pLayerCfg_0.ImageWidth / ImageHeight = 800 / 480
+       pLayerCfg_0.PixelFormat = USB_PIXEL_FORMAT
+
+   LTDC 硬件直接从这个地址按行扫描输出，所以读取该内存即可得到屏幕画面。
+
+2. 读取长度
+   屏幕分辨率为 800x480，RGB565 每像素占 2 字节：
+
+       800 * 480 * 2 = 768000 字节 = 0xBB800（约 750 KiB）
+
+   帧缓冲占用 0xD0000000 .. 0xD00BB7FF；从 +0xC0000 开始是 LVGL 的绘制缓冲，
+   不属于屏幕内容，因此只读取前 0xBB800 字节。
+
+3. 数据排布
+   LTDC 使用线性、行优先、自上而下的帧缓冲布局：
+
+   - 第 y 行、第 x 列像素偏移为 (y * 800 + x) * 2；
+   - 每行 800 像素 = 1600 字节，行间没有额外对齐填充；
+   - 每像素是 16 位小端 RGB565：
+       bits[15:11] = R (5 bit)
+       bits[10:5]  = G (6 bit)
+       bits[4:0]   = B (5 bit)
+   - 例如 0x08A5 在内存中按小端存为字节 A5 08，脚本用 "<H" 还原后
+     再扩展到 8 位 RGB。例如背景色 #0F172A 量化为 RGB565 是 0x08A5。
+
+4. 读取方式
+   脚本调用 STM32CubeProgrammer CLI 上传内存，再转换为 PNG：
+
+       STM32_Programmer_CLI.exe -c port=SWD mode=HOTPLUG \
+           -u 0xD0000000 0xBB800 <临时 raw 文件>
+
+   必须使用 HOTPLUG 连接：普通连接可能触发复位/暂停，此时固件的 SDRAM 尚未
+   初始化，读到的内容会全为 0。HOTPLUG 不会复位或暂停正在运行的固件，可以直接
+   读取当前页面。读取约需数秒，动态页面可能采到跨帧数据。
+
+二、模拟器模式（--simulator）
+-----------------------------
+
+模拟器使用 LVGL 的 SDL2 软件窗口，窗口标题为
+"STM32F429 V1 - LVGL Simulator"，客户区为 800x480。脚本在 Windows 下通过
+Win32 GDI 的 PrintWindow(PW_CLIENTONLY | PW_RENDERFULLCONTENT) 抓取窗口
+客户区（失败时回退 BitBlt），再把 BGRA 像素转换为 RGB。该模式不需要修改
+模拟器，只需要模拟器窗口正在运行且未最小化；目前仅支持 Windows。
+
+三、PNG 输出
+------------
+
+脚本只依赖 Python 标准库：用 struct 解析 RGB565，用 zlib 压缩 PNG 扫描行，
+不依赖 Pillow。若以后固件修改了帧缓冲地址、分辨率或像素格式，请同步修改
+本文件中的 FRAMEBUFFER_ADDRESS、WIDTH、HEIGHT 和 rgb565_to_rgb()。
+"""
 
 import argparse
 import ctypes
