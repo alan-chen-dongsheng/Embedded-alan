@@ -109,6 +109,19 @@ set(LV_USE_PKG_CONFIG OFF CACHE BOOL "" FORCE)
 set(LV_FETCH_DEPENDENCIES OFF CACHE BOOL "" FORCE)
 add_subdirectory(Middlewares/Third_Party/lvgl)
 
+# LVGL DMA2D renderer includes the STM32 HAL register definitions.
+target_include_directories(lvgl PRIVATE
+    Core/Inc
+    Drivers/STM32F4xx_HAL_Driver/Inc
+    Drivers/STM32F4xx_HAL_Driver/Inc/Legacy
+    Drivers/CMSIS/Device/ST/STM32F4xx/Include
+    Drivers/CMSIS/Include
+)
+target_compile_definitions(lvgl PRIVATE
+    USE_HAL_DRIVER
+    STM32F429xx
+)
+
 # Remove wrong libob.a library dependency when using cpp files
 list(REMOVE_ITEM CMAKE_C_IMPLICIT_LINK_LIBRARIES ob)
 

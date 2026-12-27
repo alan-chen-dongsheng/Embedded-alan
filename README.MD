@@ -18,13 +18,13 @@
 | 按键 | K1，`PA0`，按下为高电平 |
 | 指示灯 | RED LED，`PH10`，低电平点亮 |
 | RTOS | FreeRTOS Kernel V10.3.1（CMSIS-RTOS2），`appTask` 栈大小 10 KB |
-| GUI | LVGL 9.6.1（`Middlewares/Third_Party/lvgl` git submodule） |
+| GUI | LVGL 9.6.1（`Middlewares/Third_Party/lvgl` git submodule），DMA2D 加速，刷新周期 16 ms |
 | 工程配置 | STM32CubeMX 6.18.1，`alan-stm32.ioc`，芯片 `STM32F429IGTx` |
 
 ### 当前功能
 
 - 上电后初始化时钟、LED、按键、USART1、SDRAM、LCD 和触摸。
-- 通过 LVGL 显示 800×480 界面，包含表盘、应用列表和 RGB LED 控制页；板级显示使用整屏双缓冲，flush 时通过 LTDC 垂直消隐重载切换前台显存，避免画面撕裂。
+- 通过 LVGL 显示 800×480 界面，包含表盘、应用列表和 RGB LED 控制页；板级显示使用整屏双缓冲，flush 时通过 LTDC 垂直消隐重载切换前台显存，避免画面撕裂。LVGL 启用 DMA2D 硬件加速填充和图像绘制，刷新周期 16 ms，应用任务每 2 ms 轮询一次。
 - 点击界面按钮或按下板载 K1 可切换 RED LED 状态；串口输出 `[LED] RED LED ON/OFF` 等日志。
 - 触摸可用时显示触摸坐标；触摸未检测到时仍会启动显示和按键功能。
 - PC 模拟器使用 SDL2 窗口运行同一套 `UI/ui.c`，可用鼠标点击按钮预览界面（不驱动板载外设）。

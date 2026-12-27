@@ -87,6 +87,6 @@ void StartAppTask(void *argument)
     {
         App_TaskStep();
         BSP_LVGL_Handler();
-        osDelay(10);
+        osDelay(2);
     }
 }
