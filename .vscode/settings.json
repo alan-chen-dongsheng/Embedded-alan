@@ -8,6 +8,18 @@
     "TMP": "${workspaceFolder}/build/tmp",
     "TMPDIR": "${workspaceFolder}/build/tmp"
   },
-  "C_Cpp.default.compileCommands": "${workspaceFolder}/build/Debug/compile_commands.json",
-  "stm32cube-ide-core.LocalOnly": true
+  "C_Cpp.intelliSenseEngine": "disabled",
+  "clangd.enable": true,
+  "clangd.path": "C:/Espressif/tools/esp-clangd/esp-21.1.3_20260408/esp-clangd/bin/clangd.exe",
+  "clangd.arguments": [
+    "--compile-commands-dir=build/Debug",
+    "--query-driver=C:/STM32/bundles/gnu-tools-for-stm32/15.3.1+st.1/bin/arm-none-eabi-*",
+    "--query-driver=C:/Users/AlanHome/AppData/Local/stm32cube/bundles/gnu-tools-for-stm32/15.3.1+st.1/bin/arm-none-eabi-*"
+  ],
+  "stm32cube-ide-clangd.enable": false,
+  "stm32cube-ide-core.LocalOnly": true,
+  "stm32cube-ide-build-cmake.ignoreCubeProjectDiscovery": true,
+  "stm32cube-ide-build-cmake.intellisense.enableAutomaticConfiguration": false,
+  "stm32cube-ide-debug-core.device-manager.StlinkConnectionErrorNotification": false,
+  "stm32cube-ide-debug-core.device-manager.NewDeviceDetectedNotification": false
 }
