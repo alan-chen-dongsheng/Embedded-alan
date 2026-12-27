@@ -1,6 +1,6 @@
 {
   "cmake.configureOnOpen": false,
-  "cmake.cmakePath": "C:/Espressif/tools/cmake/4.0.3/bin/cmake.exe",
+  "cmake.cmakePath": "cube-cmake",
   "cmake.generator": "Ninja",
   "cmake.environment": {
     "PATH": "C:/STM32/bundles/gnu-tools-for-stm32/15.3.1+st.1/bin;C:/Espressif/tools/ninja/1.12.1;${env:PATH}",
@@ -14,12 +14,22 @@
   "clangd.arguments": [
     "--compile-commands-dir=build/Debug",
     "--query-driver=C:/STM32/bundles/gnu-tools-for-stm32/15.3.1+st.1/bin/arm-none-eabi-*",
-    "--query-driver=C:/Users/AlanHome/AppData/Local/stm32cube/bundles/gnu-tools-for-stm32/15.3.1+st.1/bin/arm-none-eabi-*"
+    "--query-driver=C:/Users/AlanHome/AppData/Local/stm32cube/bundles/gnu-tools-for-stm32/15.3.1+st.1/bin/arm-none-eabi-*",
+    "--query-driver=C:/Users/AlanHome/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/bin/*.exe"
   ],
   "stm32cube-ide-clangd.enable": false,
   "stm32cube-ide-core.LocalOnly": true,
   "stm32cube-ide-build-cmake.ignoreCubeProjectDiscovery": true,
   "stm32cube-ide-build-cmake.intellisense.enableAutomaticConfiguration": false,
   "stm32cube-ide-debug-core.device-manager.StlinkConnectionErrorNotification": false,
-  "stm32cube-ide-debug-core.device-manager.NewDeviceDetectedNotification": false
+  "stm32cube-ide-debug-core.device-manager.NewDeviceDetectedNotification": false,
+  "stm32cube-ide-clangd.path": "cube",
+  "stm32cube-ide-clangd.arguments": [
+    "starm-clangd",
+    "--query-driver=${env:CUBE_BUNDLE_PATH}/gnu-tools-for-stm32/15.3.1+st.1/bin/arm-none-eabi-gcc*",
+    "--query-driver=${env:CUBE_BUNDLE_PATH}/gnu-tools-for-stm32/15.3.1+st.1/bin/arm-none-eabi-g++*"
+  ],
+  "cmake.configureArgs": [
+    "-DCMAKE_COMMAND=cube-cmake"
+  ]
 }

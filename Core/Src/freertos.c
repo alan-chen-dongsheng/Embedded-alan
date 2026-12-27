@@ -98,7 +98,7 @@ void MX_FREERTOS_Init(void) {
   /* add threads, ... */
   static const osThreadAttr_t appTask_attributes = {
     .name = "appTask",
-    .stack_size = 512 * 4,
+    .stack_size = 1024 * 10,
     .priority = (osPriority_t) osPriorityNormal,
   };
   (void)osThreadNew(StartAppTask, NULL, &appTask_attributes);

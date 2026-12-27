@@ -10,8 +10,19 @@
 #include "bsp_lcd_display.h"
 #include "bsp_lcd_draw.h"
 #include "bsp_lcd_touch.h"
+#include "bsp_lvgl.h"
+#include "ui.h"
+#include "lvgl.h"
 
 static uint8_t touch_ready;
+
+static void App_ToggleLed(void)
+{
+    LED1_TOGGLE;
+    uint8_t on = (HAL_GPIO_ReadPin(LED1_GPIO_PORT, LED1_PIN) == GPIO_PIN_RESET) ? 1 : 0;
+    UI_SetLedState(on);
+    printf("[LED] RED LED %s\r\n", on ? "ON" : "OFF");
+}
 
 void App_Init(void)
 {
@@ -25,20 +36,21 @@ void App_Init(void)
     SDRAM_Config();
     LCD_Draw_Config();
 
-    Lcd_Display_String(20, 20, 760, 48, 24, "STM32F429 V1 Display OK", LCD_COLOR_WHITE);
-    Lcd_Display_String(20, 68, 760, 48, 24, "UART1 PA9/PA10 115200", LCD_COLOR_WHITE);
-    Lcd_Display_String(20, 116, 760, 48, 24, "K1 toggles RED LED", LCD_COLOR_WHITE);
-
     touch_ready = (LCD_Touch_Config() == 0) ? 1 : 0;
-    printf("[APP] init done, touch %s\r\n", touch_ready ? "ready" : "not detected");
+
+    BSP_LVGL_Init(touch_ready);
+    UI_SetLedToggleCallback(App_ToggleLed);
+    UI_SetLedState((HAL_GPIO_ReadPin(LED1_GPIO_PORT, LED1_PIN) == GPIO_PIN_RESET) ? 1 : 0);
+
+    printf("[APP] init done, LVGL %d.%d.%d, touch %s\r\n",
+           LVGL_VERSION_MAJOR, LVGL_VERSION_MINOR, LVGL_VERSION_PATCH,
+           touch_ready ? "ready" : "not detected");
 }
 
 void App_TaskStep(void)
 {
     static uint8_t key_cnt = 0;
     static uint8_t key_latched = 0;
-    static uint8_t touch_down = 0;
-    static uint16_t last_x = 0, last_y = 0;
 
     if (HAL_GPIO_ReadPin(KEY1_GPIO_PORT, KEY1_PIN) == KEY_DOWN_LEVIEL)
     {
@@ -49,37 +61,14 @@ void App_TaskStep(void)
         if (key_cnt == 3 && !key_latched)
         {
             key_latched = 1;
-            LED1_TOGGLE;
-            printf("[KEY] K1 -> RED LED %s\r\n",
-                   (HAL_GPIO_ReadPin(LED1_GPIO_PORT, LED1_PIN) == GPIO_PIN_RESET) ? "ON" : "OFF");
+            printf("[KEY] K1 pressed\r\n");
+            App_ToggleLed();
         }
     }
     else
     {
         key_cnt = 0;
         key_latched = 0;
-    }
-
-    if (touch_ready)
-    {
-        Touch_Point_t points[10];
-        int8_t num = 0;
-
-        if (LCD_Touch_Get_Points_Data(points, &num) == 0 && num > 0)
-        {
-            if (!touch_down || points[0].x != last_x || points[0].y != last_y)
-            {
-                touch_down = 1;
-                last_x = points[0].x;
-                last_y = points[0].y;
-                printf("[TOUCH] num=%d x=%u y=%u\r\n", num, last_x, last_y);
-            }
-        }
-        else if (touch_down)
-        {
-            touch_down = 0;
-            printf("[TOUCH] released\r\n");
-        }
     }
 }
 
@@ -89,6 +78,7 @@ void StartAppTask(void *argument)
     for (;;)
     {
         App_TaskStep();
+        BSP_LVGL_Handler();
         osDelay(10);
     }
 }

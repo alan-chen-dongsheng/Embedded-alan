@@ -95,8 +95,12 @@ uint8_t Gt_Init(void)
     }
     else if(strstr((char*)gt_id,"5688"))
     {
-        gt_max_points = 5;      
-    }        
+        gt_max_points = 5;
+    }
+    else if(strstr((char*)gt_id,"9157"))
+    {
+        gt_max_points = 5;
+    }
     else
     {
        printf("Unrecorded ID ? %s \r\n ",gt_id);
