@@ -1,6 +1,0 @@
-C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_lcd_display.c:19:6:LCD_Display_Init	24	static
-C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_lcd_display.c:82:6:LCD_Display_Pin_Init	64	static
-C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_lcd_display.c:229:6:LCD_Display_BL_ENABLE	16	static
-C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_lcd_display.c:244:10:LCD_Get_Layer0_Width	4	static
-C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_lcd_display.c:249:10:LCD_Get_Layer0_Height	4	static
-C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_lcd_display.c:254:10:LCD_Get_Layer0_FrameBuffer	4	static

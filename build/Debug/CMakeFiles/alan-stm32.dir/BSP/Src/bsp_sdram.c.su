@@ -1,7 +1,0 @@
-C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_sdram.c:22:13:SDRAM_delay	24	static
-C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_sdram.c:37:6:SDRAM_Config	40	static
-C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_sdram.c:85:6:SDRAM_Pin_Init	48	static
-C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_sdram.c:175:13:SDRAM_Initialization_Sequence	24	static
-C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_sdram.c:258:6:SDRAM_WriteBuffer	32	static
-C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_sdram.c:288:6:SDRAM_ReadBuffer	32	static
-C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_sdram.c:314:9:SDRAM_Test	32	static
