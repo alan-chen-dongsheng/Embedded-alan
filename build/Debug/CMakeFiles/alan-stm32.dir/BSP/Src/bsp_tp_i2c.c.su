@@ -1,0 +1,4 @@
+C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_tp_i2c.c:16:6:TP_I2C_Config	16	static
+C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_tp_i2c.c:51:6:TP_I2C_Pin_Init	32	static
+C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_tp_i2c.c:76:6:TP_Rest	32	static
+C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_tp_i2c.c:100:6:TP_INT_ENABLE	40	static

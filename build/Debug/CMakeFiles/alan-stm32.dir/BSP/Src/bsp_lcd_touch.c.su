@@ -1,0 +1,5 @@
+C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_lcd_touch.c:26:9:LCD_Touch_Config	16	static
+C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_lcd_touch.c:51:6:LCD_Touch_Point_Debug	16	static
+C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_lcd_touch.c:74:9:LCD_Touch_Get_Points_Data	24	static
+C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_lcd_touch.c:111:6:EXTI15_10_IRQHandler	8	static
+C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_lcd_touch.c:127:5:GTP_Execu	24	static

@@ -1,0 +1,13 @@
+{
+  "cmake.configureOnOpen": false,
+  "cmake.cmakePath": "C:/Espressif/tools/cmake/4.0.3/bin/cmake.exe",
+  "cmake.generator": "Ninja",
+  "cmake.environment": {
+    "PATH": "C:/STM32/bundles/gnu-tools-for-stm32/15.3.1+st.1/bin;C:/Espressif/tools/ninja/1.12.1;${env:PATH}",
+    "TEMP": "${workspaceFolder}/build/tmp",
+    "TMP": "${workspaceFolder}/build/tmp",
+    "TMPDIR": "${workspaceFolder}/build/tmp"
+  },
+  "C_Cpp.default.compileCommands": "${workspaceFolder}/build/Debug/compile_commands.json",
+  "stm32cube-ide-core.LocalOnly": true
+}

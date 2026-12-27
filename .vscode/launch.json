@@ -1,0 +1,26 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "stlinkgdbtarget",
+      "request": "launch",
+      "name": "alan-stm32 - Flash and debug (ST-LINK)",
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "alan-stm32 Build",
+      "runEntry": "main",
+      "imagesAndSymbols": [
+        {
+          "imageFileName": "${workspaceFolder}/build/Debug/alan-stm32.elf"
+        }
+      ],
+      "deviceName": "STM32F429IG",
+      "deviceCore": "Cortex-M4",
+      "serverInterface": "SWD",
+      "gdb": "C:/STM32/bundles/gnu-gdb-for-stm32/15.3.1+st.1/bin/arm-none-eabi-gdb.exe",
+      "serverExe": "ST-LINK_gdbserver.exe",
+      "serverCwd": "C:/STM32/bundles/stlink-gdbserver/7.14.0+st.2/bin",
+      "serverCubeProgPath": "C:/STM32/bundles/programmer/2.24.0+st.1/bin",
+      "svdPath": "${env:LOCALAPPDATA}/stm32cube/packs/STMicroelectronics/stm32f4xx_dfp/1.2.0/SVD/STM32F429.svd"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_lcd_draw.c:21:9:LCD_Draw_Config	16	static
+C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_lcd_draw.c:38:6:Test_Fill_Full_Color	56	static
+C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_lcd_draw.c:207:6:DMA2D_Fill_Full_Color	32	static
+C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_lcd_draw.c:252:6:LCD_DrawFilledRect	40	static,ignoring_inline_asm
+C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_lcd_draw.c:389:6:LCD_DrawPixel	32	static
+C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_lcd_draw.c:494:6:Lcd_Display_Character	48	static
+C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_lcd_draw.c:571:6:Lcd_Display_String	48	static
+C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_lcd_draw.c:647:6:Lcd_Display_Chinese_Character	48	static
+C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_lcd_draw.c:695:6:Lcd_Display_Chinese_String	48	static
+C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/bsp_lcd_draw.c:743:6:Lcd_Display_Character_Bg	48	static

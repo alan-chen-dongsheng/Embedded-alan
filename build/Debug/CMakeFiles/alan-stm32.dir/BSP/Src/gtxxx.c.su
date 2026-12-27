@@ -1,0 +1,8 @@
+C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/gtxxx.c:23:9:Gt_Reg_Write	40	static
+C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/gtxxx.c:35:9:Gt_Reg_Read	40	static
+C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/gtxxx.c:49:9:Gt_Init	16	static
+C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/gtxxx.c:109:6:Gt_Rest	8	static
+C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/gtxxx.c:114:6:Gt_INT_ENABLE	16	static
+C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/gtxxx.c:119:9:Gt_Get_Max_Points	4	static
+C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/gtxxx.c:125:6:Gt_Get_ID_Temp	16	static
+C:/Users/AlanHome/Documents/Alanchen/stm32/alan-stm32-yehuo/alan-stm32/BSP/Src/gtxxx.c:131:9:Gt_Get_Points_Data	24	static
