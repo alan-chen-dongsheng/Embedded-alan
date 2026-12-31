@@ -2,6 +2,25 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "pyOCD: Capture LCD (PNG)",
+      "type": "process",
+      "command": "C:/STM32/pyocd/Scripts/python.exe",
+      "args": ["-X", "utf8", "-B", "${workspaceFolder}/scripts/dump_screen_pyocd.py"],
+      "problemMatcher": []
+    },
+    {
+      "label": "pyOCD: Capture and preview LCD",
+      "dependsOn": "pyOCD: Capture LCD (PNG)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile", "-Command",
+        "& code.cmd --reuse-window 'build/screenshot_pyocd.png'; exit $LASTEXITCODE"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
       "label": "DAPLink: Check connection (read only)",
       "type": "process",
       "command": "C:/Espressif/tools/openocd-esp32/v0.12.0-esp32-20260831/openocd-esp32/bin/openocd.exe",

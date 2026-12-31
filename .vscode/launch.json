@@ -4,6 +4,36 @@
     {
       "type": "stgdbtarget",
       "request": "launch",
+      "name": "alan-stm32 - Flash and debug (pyOCD SWD)",
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "CMake: Build Firmware (Debug)",
+      "program": "${workspaceFolder}/build/Debug/alan-stm32.elf",
+      "imagesAndSymbols": [
+        {
+          "imageFileName": "${workspaceFolder}/build/Debug/alan-stm32.elf",
+          "symbolFileName": "${workspaceFolder}/build/Debug/alan-stm32.elf"
+        }
+      ],
+      "deviceName": "STM32F429IG",
+      "deviceCore": "Cortex-M4",
+      "runEntry": "main",
+      "gdb": "C:/STM32/bundles/gnu-gdb-for-stm32/15.3.1+st.1/bin/arm-none-eabi-gdb.exe",
+      "serverExe": "python.exe",
+      "serverCwd": "C:/STM32/pyocd/Scripts",
+      "serverParameters": [
+        "-X", "utf8", "-m", "pyocd", "gdbserver",
+        "--no-config", "--no-wait", "--target", "stm32f429xg",
+        "--frequency", "1000000", "--port", "3334",
+        "-O", "auto_unlock=false", "-O", "reset_type=sysresetreq"
+      ],
+      "serverHost": "127.0.0.1",
+      "serverPort": "3334",
+      "automaticallyKillServer": true,
+      "svdPath": "${env:LOCALAPPDATA}/stm32cube/packs/STMicroelectronics/stm32f4xx_dfp/1.2.0/SVD/STM32F429.svd"
+    },
+    {
+      "type": "stgdbtarget",
+      "request": "launch",
       "name": "alan-stm32 - Flash and debug (DAPLink SWD)",
       "cwd": "${workspaceFolder}",
       "preLaunchTask": "CMake: Build Firmware (Debug)",

@@ -73,6 +73,24 @@ $root = 'C:\Espressif\tools\openocd-esp32\v0.12.0-esp32-20260831\openocd-esp32'
 | 0x20016419 | 芯片标识，低 12 位为 0x419，同系列多个型号共用 |
 | 0x400 | 容量寄存器以 KiB 为单位，1024 KiB 即 1 MiB |
 
+## 用 pyOCD 调试和预览实板屏幕
+
+pyOCD 和 OpenOCD 共用同一支 DAPLink，一次只运行一个会话。本机已在独立 Python 环境安装 pyOCD 0.47.0。迁移到其他 Windows 电脑时，可用以下 PowerShell 命令重建环境。
+
+~~~powershell
+python -m venv C:\STM32\pyocd
+& C:\STM32\pyocd\Scripts\python.exe -m pip install pyocd==0.47.0
+~~~
+
+- **烧录调试**：选择 `alan-stm32 - Flash and debug (pyOCD SWD)` 后按 F5。此操作会写入 Debug 固件。使用内置目标 stm32f429xg、1 MHz SWD、软件复位及本机 GDB 端口 3334。
+- **截屏预览**：先结束调试并确保板上 LCD 程序正在运行。用 Tasks: Run Task → `pyOCD: Capture and preview LCD`，在 VS Code 中打开单帧 PNG。只保存可选 `pyOCD: Capture LCD (PNG)`。动态画面可能跨帧。
+
+也可以在工程根目录运行 [截屏脚本](scripts/dump_screen_pyocd.py)。默认以 4 MHz 分块读取当前 LTDC 图层，输出到 `build/screenshot_pyocd.png`。可追加 `--speed 1000` 降速或 `-o build/page.png` 改名。
+
+~~~powershell
+& C:\STM32\pyocd\Scripts\python.exe scripts/dump_screen_pyocd.py
+~~~
+
 ## 连接失败时
 
 - 若 F5 报 `doStepStartGdbServer` 和 `spawn ... ENOENT`，检查 launch.json。将 OpenOCD 的 bin 目录填入 `serverCwd`，`serverExe` 只填 `openocd.exe`，用 `${workspaceFolder}/.vscode/daplink.cfg` 定位工程配置。tasks.json 的 process 任务仍使用完整程序路径。
