@@ -2,6 +2,7 @@
 #include <stddef.h>
 
 #include "bsp_coredump.h"
+volatile uint32_t crash_waiting;
 static volatile unsigned reason, source_line;
 extern char _sstack, _estack;
 extern int fault_task_bounds(uint32_t *, uint32_t *, char *);
@@ -70,5 +71,7 @@ void fault_capture(const uint32_t *ctx)
         }
     } else emit(" invalid-frame");
     emit("\r\n");
+    crash_waiting = CRASH_MAGIC;
+    __DSB();
     for (;;) __WFI();
 }
