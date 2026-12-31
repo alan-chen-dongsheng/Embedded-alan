@@ -2,6 +2,41 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "DAPLink: Check connection (read only)",
+      "type": "process",
+      "command": "C:/Espressif/tools/openocd-esp32/v0.12.0-esp32-20260831/openocd-esp32/bin/openocd.exe",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "args": [
+        "-s",
+        "C:/Espressif/tools/openocd-esp32/v0.12.0-esp32-20260831/openocd-esp32/share/openocd/scripts",
+        "-c",
+        "set CHECK_ONLY 1",
+        "-f",
+        ".vscode/daplink.cfg"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "DAPLink: Build, flash and run (Debug)",
+      "type": "process",
+      "command": "C:/Espressif/tools/openocd-esp32/v0.12.0-esp32-20260831/openocd-esp32/bin/openocd.exe",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "dependsOn": "CMake: Build Firmware (Debug)",
+      "args": [
+        "-s",
+        "C:/Espressif/tools/openocd-esp32/v0.12.0-esp32-20260831/openocd-esp32/share/openocd/scripts",
+        "-f",
+        ".vscode/daplink.cfg",
+        "-c",
+        "gdb port disabled; program build/Debug/alan-stm32.elf verify reset exit"
+      ],
+      "problemMatcher": []
+    },
+    {
       "label": "CMake: Configure Debug",
       "type": "cmake",
       "command": "configure",

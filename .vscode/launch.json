@@ -2,6 +2,36 @@
   "version": "0.2.0",
   "configurations": [
     {
+      "type": "stgdbtarget",
+      "request": "launch",
+      "name": "alan-stm32 - Flash and debug (DAPLink SWD)",
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "CMake: Build Firmware (Debug)",
+      "program": "${workspaceFolder}/build/Debug/alan-stm32.elf",
+      "imagesAndSymbols": [
+        {
+          "imageFileName": "${workspaceFolder}/build/Debug/alan-stm32.elf",
+          "symbolFileName": "${workspaceFolder}/build/Debug/alan-stm32.elf"
+        }
+      ],
+      "deviceName": "STM32F429IG",
+      "deviceCore": "Cortex-M4",
+      "runEntry": "main",
+      "gdb": "C:/STM32/bundles/gnu-gdb-for-stm32/15.3.1+st.1/bin/arm-none-eabi-gdb.exe",
+      "serverExe": "openocd.exe",
+      "serverCwd": "C:/Espressif/tools/openocd-esp32/v0.12.0-esp32-20260831/openocd-esp32/bin",
+      "serverParameters": [
+        "-s",
+        "C:/Espressif/tools/openocd-esp32/v0.12.0-esp32-20260831/openocd-esp32/share/openocd/scripts",
+        "-f",
+        "${workspaceFolder}/.vscode/daplink.cfg"
+      ],
+      "serverHost": "127.0.0.1",
+      "serverPort": "3333",
+      "automaticallyKillServer": true,
+      "svdPath": "${env:LOCALAPPDATA}/stm32cube/packs/STMicroelectronics/stm32f4xx_dfp/1.2.0/SVD/STM32F429.svd"
+    },
+    {
       "type": "stlinkgdbtarget",
       "request": "launch",
       "name": "alan-stm32 - Flash and debug (ST-LINK)",
