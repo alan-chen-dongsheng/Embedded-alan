@@ -17,3 +17,7 @@ $p = 'C:\STM32\pyocd\Scripts\python.exe'
 ~~~
 
 先释放探针。输出目录必须是新目录。去掉 --full 仅导出 MiniDump，或用 --record 路径导入已保存的 CRD1。--full 先保存 MiniDump，再检查原异常等待标志和板端 Build ID，读取 192 KiB SRAM 与 64 KiB CCM。必要时追加 --sdram 0xd0000000 0xbb800 指定区域。仅在确认 FMC 正常时读取。完整现场中的 RAM 是导出时的状态，外设与 DMA 仍可能变化。交互模式支持 bt full、frame、info locals、p 等只读分析。无法继续执行。只打开可信的归档。
+
+## FreeRTOS
+
+运行 & $p scripts/freertos_dump.py build/case1 解析完整转储。依赖 Debug ELF 的 tasks.c DWARF 和当前 GCC/ARM_CM4F 端口。tasks.json 列出就绪、阻塞、挂起和待删除链表中的任务、TCB、优先级、栈边界、PC/LR 和推测的返回地址。headroom 为当时 SP 距栈底的字节数，不是历史最小剩余量。中断现场、损坏链表和栈异常会标记警告。候选地址可能包含普通数据，不能视作精确展开。
