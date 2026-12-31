@@ -2,6 +2,32 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "Crash: MiniDump report",
+      "type": "process",
+      "command": "C:/STM32/pyocd/Scripts/python.exe",
+      "args": [
+        "-X",
+        "utf8",
+        "-B",
+        "${workspaceFolder}/scripts/crash_report.py"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Crash: Full report + LCD",
+      "type": "process",
+      "command": "C:/STM32/pyocd/Scripts/python.exe",
+      "args": [
+        "-X",
+        "utf8",
+        "-B",
+        "${workspaceFolder}/scripts/crash_report.py",
+        "--full",
+        "--screenshot"
+      ],
+      "problemMatcher": []
+    },
+    {
       "label": "pyOCD: Capture LCD (PNG)",
       "type": "process",
       "command": "C:/STM32/pyocd/Scripts/python.exe",

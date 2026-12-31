@@ -21,3 +21,9 @@ $p = 'C:\STM32\pyocd\Scripts\python.exe'
 ## FreeRTOS
 
 运行 & $p scripts/freertos_dump.py build/case1 解析完整转储。依赖 Debug ELF 的 tasks.c DWARF 和当前 GCC/ARM_CM4F 端口。tasks.json 列出就绪、阻塞、挂起和待删除链表中的任务、TCB、优先级、栈边界、PC/LR 和推测的返回地址。headroom 为当时 SP 距栈底的字节数，不是历史最小剩余量。中断现场、损坏链表和栈异常会标记警告。候选地址可能包含普通数据，不能视作精确展开。
+
+## VS Code
+
+通过 Tasks: Run Task 选择 Crash: MiniDump report 或 Crash: Full report + LCD。后者仅在现场仍在时使用，若总线或 SDRAM 故障请只读 MiniDump。屏幕为导出时刻的画面，截图失败不影响归档。每次生成独立 build/crashes 子目录。已有目录可用 & $p scripts/crash_report.py --case build/case1 重分析。
+
+报告会把最近一次有效现场复制至 build/offline，来源见 source.txt。在运行和调试中选 alan-stm32 - CoreDump Offline Debug，需要 C/C++ 扩展。此入口仅连接本地 CrashDebug 管道，不能运行、单步或修改目标。切换现场前结束旧会话。若异常帧无效，只生成元数据报告，离线入口仍指向前一个有效现场。
