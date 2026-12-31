@@ -181,3 +181,9 @@ set_source_files_properties(BSP/Src/bsp_coredump.c
     PROPERTIES INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/Middlewares/Third_Party/CrashCatcher"
     COMPILE_DEFINITIONS "CRASH_CATCHER_STACK_WORD_COUNT=1024;CRASH_CATCHER_ISBKPT_SUPPORT=0")
 target_link_options(${CMAKE_PROJECT_NAME} PRIVATE -Wl,--build-id=sha1)
+
+option(CRASH_W25Q128 "Reserve last 64 KiB of V1 W25Q128 for crash records (never erase)" OFF)
+if(CRASH_W25Q128)
+    target_sources(${CMAKE_PROJECT_NAME} PRIVATE BSP/Src/crash_store.c BSP/Src/crash_w25q.c)
+    set_property(SOURCE Core/Src/main.c APPEND PROPERTY COMPILE_DEFINITIONS CRASH_W25Q128=1)
+endif()

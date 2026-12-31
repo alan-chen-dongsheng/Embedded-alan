@@ -91,6 +91,10 @@ int main(void)
   /* Initialize all configured peripherals */
   MX_LIBJPEG_Init();
   /* USER CODE BEGIN 2 */
+#ifdef CRASH_W25Q128
+  extern void crash_persist_boot(void);
+  crash_persist_boot();
+#endif
   App_Init();
   /* USER CODE END 2 */
 
