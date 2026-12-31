@@ -1,0 +1,1 @@
+https://github.com/adamgreen/CrashCatcher at 0222f9d3cf07cd9c327a4a7577efd5c1424a55f7 (Apache-2.0). FPU helpers only in assembly. The board owns exception entry. The emergency stack has explicit 8-byte alignment. Trailing whitespace normalized.

@@ -8,7 +8,7 @@ fault_entry:
     mrs r1, msp
     mrs r2, psp
     mrs r3, xpsr
-    ldr sp, =fault_stack+4096
+    ldr sp, =g_crashCatcherStack+4096
     push.w {r1-r11,lr}
     mov r0, sp
     b fault_capture

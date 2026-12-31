@@ -67,6 +67,8 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
+  extern void crash_boot(void);
+  crash_boot();
 
   /* USER CODE END 1 */
 

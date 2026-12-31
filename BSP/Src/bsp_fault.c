@@ -1,7 +1,7 @@
 #include "stm32f4xx.h"
 #include <stddef.h>
 
-uint32_t fault_stack[1024] __attribute__((aligned(8)));
+#include "bsp_coredump.h"
 static volatile unsigned reason, source_line;
 extern char _sstack, _estack;
 extern int fault_task_bounds(uint32_t *, uint32_t *, char *);
@@ -48,13 +48,19 @@ void fault_capture(const uint32_t *ctx)
         lo = (uintptr_t)&_sstack;
         hi = (uintptr_t)&_estack;
     } else if (!valid_task) hi = 0;
+    int frame_ok = !(sp & 3) && sp >= 0x20000000 && sp <= 0x20030000 - bytes &&
+                   !(SCB->CFSR & 0x3838);
+    if (frame_ok) {
+        crash_save(ctx, reason, source_line, name, hi);
+    } else {
+        crash_invalid(ctx, reason, source_line, name);
+    }
     emit("\r\nFAULT task="); emit(name);
     field(" IPSR=", ctx[2] & 511); field(" reason=", reason); field(" line=", source_line);
     field(" CFSR=", SCB->CFSR); field(" HFSR=", SCB->HFSR);
     field(" BFAR=", SCB->BFAR); field(" MMFAR=", SCB->MMFAR);
     field(" SP=", sp);
-    if (!(sp & 3) && sp >= 0x20000000 && sp <= 0x20030000 - bytes &&
-        !(SCB->CFSR & 0x3030)) {
+    if (frame_ok) {
         const uint32_t *frame = (const uint32_t *)sp;
         field(" PC=", frame[6]); field(" LR=", frame[5]);
         sp += bytes + ((frame[7] & 512) ? 4 : 0);

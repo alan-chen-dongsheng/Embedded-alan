@@ -56,7 +56,8 @@ ENTRY(Reset_Handler)
 MEMORY
 {
 RAM (xrw)      : ORIGIN = 0x20000000, LENGTH = 192K
-CCMRAM (xrw)      : ORIGIN = 0x10000000, LENGTH = 64K
+CCMRAM (xrw)      : ORIGIN = 0x10000000, LENGTH = 48K
+CRASH (rw) : ORIGIN = 0x1000C000, LENGTH = 16K
 FLASH (rx)      : ORIGIN = 0x8000000, LENGTH = 1024K
 }
 
@@ -79,6 +80,9 @@ SECTIONS
   } >FLASH
 
   /* The program code and other data goes into FLASH */
+  .note.gnu.build-id : { __build_note = .; KEEP(*(.note.gnu.build-id)) } >FLASH
+  .crash (NOLOAD) : { KEEP(*(.crash)) } >CRASH
+
   .text :
   {
     . = ALIGN(4);

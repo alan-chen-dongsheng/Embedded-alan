@@ -63,6 +63,9 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_uart.c
     BSP/Src/app.c
     BSP/Src/bsp_fault.c
+    BSP/Src/bsp_coredump.c
+    Middlewares/Third_Party/CrashCatcher/CrashCatcher.c
+    Middlewares/Third_Party/CrashCatcher/CrashCatcher_armv7m.S
     BSP/Src/fault_entry.S
     Middlewares/Third_Party/CmBacktrace/scan.c
     BSP/Src/clock_config.c
@@ -171,3 +174,10 @@ if(EXISTS "${CMAKE_SOURCE_DIR}/Simulator/CMakeLists.txt")
         message(WARNING "LVGL simulator target disabled: host CMake or MinGW not found")
     endif()
 endif()
+
+set_source_files_properties(BSP/Src/bsp_coredump.c
+    Middlewares/Third_Party/CrashCatcher/CrashCatcher.c
+    Middlewares/Third_Party/CrashCatcher/CrashCatcher_armv7m.S
+    PROPERTIES INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/Middlewares/Third_Party/CrashCatcher"
+    COMPILE_DEFINITIONS "CRASH_CATCHER_STACK_WORD_COUNT=1024;CRASH_CATCHER_ISBKPT_SUPPORT=0")
+target_link_options(${CMAKE_PROJECT_NAME} PRIVATE -Wl,--build-id=sha1)
