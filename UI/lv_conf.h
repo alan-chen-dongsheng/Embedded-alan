@@ -16,6 +16,7 @@
     #define LV_USE_DRAW_DMA2D 0
 #else
     #define LV_USE_SDL 0
+    #define LV_ASSERT_HANDLER do { extern void fault_raise(unsigned, unsigned); fault_raise(4, __LINE__); } while (0);
     #define LV_USE_DRAW_DMA2D 1
     #define LV_DRAW_DMA2D_HAL_INCLUDE "stm32f4xx_hal.h"
     #define LV_USE_DRAW_DMA2D_INTERRUPT 0

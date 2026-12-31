@@ -128,10 +128,10 @@ g_pfnVectors:
   .word  Reset_Handler
 
   .word  NMI_Handler
-  .word  HardFault_Handler
-  .word  MemManage_Handler
-  .word  BusFault_Handler
-  .word  UsageFault_Handler
+  .word  fault_entry /* HardFault */
+  .word  fault_entry /* MemManage */
+  .word  fault_entry /* BusFault */
+  .word  fault_entry /* UsageFault */
   .word  0
   .word  0
   .word  0

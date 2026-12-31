@@ -62,6 +62,9 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_i2c_ex.c
     Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_uart.c
     BSP/Src/app.c
+    BSP/Src/bsp_fault.c
+    BSP/Src/fault_entry.S
+    Middlewares/Third_Party/CmBacktrace/scan.c
     BSP/Src/clock_config.c
     BSP/Src/bsp_key.c
     BSP/Src/bsp_led.c
